@@ -25,6 +25,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var billingManager: BillingManager
     private lateinit var analytics: ComplianceAnalytics
     private lateinit var remoteConfigManager: RemoteConfigManager
+    private lateinit var appUpdateHelper: AppUpdateHelper
+    private val UPDATE_REQUEST_CODE = 9999
     private val gameEngine = GameEngine()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,6 +37,8 @@ class MainActivity : ComponentActivity() {
         billingManager = BillingManager(applicationContext, profileRepository, lifecycleScope)
         analytics = ComplianceAnalytics(applicationContext)
         remoteConfigManager = RemoteConfigManager()
+        appUpdateHelper = AppUpdateHelper(applicationContext)
+        appUpdateHelper.checkForUpdates(this, UPDATE_REQUEST_CODE)
 
         val isTv = isRunningOnTv(applicationContext)
 
@@ -125,6 +129,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        appUpdateHelper.resumeInProgressUpdate(this, UPDATE_REQUEST_CODE)
     }
 
     private fun isRunningOnTv(context: Context): Boolean {
