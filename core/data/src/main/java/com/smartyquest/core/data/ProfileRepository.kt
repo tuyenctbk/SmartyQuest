@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import com.smartyquest.core.model.Profile
 import com.smartyquest.core.model.GradeLevel
+import com.smartyquest.core.model.Gender
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -89,6 +90,7 @@ private fun Profile.toRowString(): String {
         name.replace(",", "\\,"),
         gradeLevel.name,
         themeName,
+        gender.name,
         stickerStr,
         isPremium.toString(),
         completedLessons.toString(),
@@ -106,14 +108,18 @@ private fun String.toProfile(): Profile? {
         val name = parts[1].replace("\\,", ",")
         val gradeLevel = GradeLevel.valueOf(parts[2])
         val themeName = parts[3]
-        val stickerStr = parts[4]
+        
+        val gender = if (parts.size >= 11) Gender.valueOf(parts[4]) else Gender.BOY
+        val stickerStrIdx = if (parts.size >= 11) 5 else 4
+        
+        val stickerStr = parts[stickerStrIdx]
         val stickers = if (stickerStr == "NONE") emptySet() else stickerStr.split("|").toSet()
-        val isPremium = parts[5].toBoolean()
-        val completedLessons = parts[6].toInt()
-        val mathScore = parts[7].toInt()
-        val readingScore = parts[8].toInt()
-        val logicScore = parts[9].toInt()
-        return Profile(id, name, gradeLevel, themeName, stickers, isPremium, completedLessons, mathScore, readingScore, logicScore)
+        val isPremium = parts[stickerStrIdx + 1].toBoolean()
+        val completedLessons = parts[stickerStrIdx + 2].toInt()
+        val mathScore = parts[stickerStrIdx + 3].toInt()
+        val readingScore = parts[stickerStrIdx + 4].toInt()
+        val logicScore = parts[stickerStrIdx + 5].toInt()
+        return Profile(id, name, gradeLevel, themeName, gender, stickers, isPremium, completedLessons, mathScore, readingScore, logicScore)
     } catch (e: Exception) {
         return null
     }

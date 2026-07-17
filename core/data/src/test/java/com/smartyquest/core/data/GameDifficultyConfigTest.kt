@@ -20,9 +20,22 @@ class GameDifficultyConfigTest {
     }
 
     @Test
+    fun testDefaultDifficultyParametersForToddler() {
+        val config = GameDifficultyConfig(MockContext())
+        val params = config.getDifficultyParameters(GradeLevel.TODDLER)
+        
+        assertEquals(2, params.numChoices)
+        assertEquals("auto_submit", params.inputMode)
+        assertEquals(1, params.minNumber)
+        assertEquals(3, params.maxNumber)
+        assertEquals(0, params.timeLimitSeconds)
+        assertEquals(4, params.hintFrequencySeconds)
+    }
+
+    @Test
     fun testDefaultDifficultyParametersForSecondThird() {
         val config = GameDifficultyConfig(MockContext())
-        val params = config.getDifficultyParameters(GradeLevel.SECOND_THIRD)
+        val params = config.getDifficultyParameters(GradeLevel.SECOND_GRADE)
         
         assertEquals(4, params.numChoices)
         assertEquals("manual_confirm", params.inputMode)

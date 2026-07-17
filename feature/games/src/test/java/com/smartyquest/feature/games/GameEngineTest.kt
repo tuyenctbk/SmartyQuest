@@ -3,6 +3,7 @@ package com.smartyquest.feature.games
 import com.smartyquest.core.data.DifficultyParameters
 import com.smartyquest.core.model.GradeLevel
 import com.smartyquest.core.model.Profile
+import com.smartyquest.core.model.Gender
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -13,6 +14,7 @@ class GameEngineTest {
         name = "Smarty Kid",
         gradeLevel = GradeLevel.PRESCHOOL,
         themeName = "dino_boys",
+        gender = Gender.BOY,
         mathScore = 0,
         readingScore = 0,
         logicScore = 0,

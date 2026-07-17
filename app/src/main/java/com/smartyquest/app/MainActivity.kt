@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.smartyquest.core.data.*
 import com.smartyquest.core.model.Profile
+import com.smartyquest.core.model.Gender
 import com.smartyquest.feature.games.*
 import kotlinx.coroutines.launch
 
@@ -44,24 +45,31 @@ class MainActivity : ComponentActivity() {
             Surface(modifier = Modifier.fillMaxSize()) {
                 val activeProfile = activeProfileState.value
                 val profiles = profilesState.value
+                val isPremium = billingManager.premiumPurchased.collectAsState(initial = false).value
 
                 when (val screen = currentScreen) {
                     is AppScreen.ProfileSelection -> {
                         ProfileSelectionScreen(
                             profiles = profiles,
+                            isPremiumUser = isPremium,
+                            onPurchasePremium = {
+                                billingManager.purchaseRemoveAds(this@MainActivity)
+                            },
                             onSelectProfile = { profile ->
                                 lifecycleScope.launch {
                                     profileRepository.selectProfile(profile.id)
                                     currentScreen = AppScreen.Dashboard
                                 }
                             },
-                            onCreateProfile = { name, grade, theme ->
+                            onCreateProfile = { name, grade, theme, gender ->
                                 lifecycleScope.launch {
                                     val newProfile = Profile(
                                         id = java.util.UUID.randomUUID().toString(),
                                         name = name,
                                         gradeLevel = grade,
-                                        themeName = theme
+                                        themeName = theme,
+                                        gender = gender,
+                                        isPremium = isPremium
                                     )
                                     profileRepository.saveProfile(newProfile)
                                 }

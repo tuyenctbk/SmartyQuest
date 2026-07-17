@@ -1,4 +1,11 @@
 {
+  "toddler": {
+    "numChoices": 2,
+    "inputMode": "auto_submit",
+    "numberRange": [1, 3],
+    "timeLimitSeconds": 0,
+    "hintFrequencySeconds": 4
+  },
   "preschool": {
     "numChoices": 2,
     "inputMode": "auto_submit",
@@ -6,18 +13,32 @@
     "timeLimitSeconds": 0,
     "hintFrequencySeconds": 5
   },
-  "kindergarten_1st": {
+  "kindergarten": {
     "numChoices": 3,
     "inputMode": "auto_submit",
     "numberRange": [1, 10],
-    "timeLimitSeconds": 45,
+    "timeLimitSeconds": 60,
     "hintFrequencySeconds": 10
   },
-  "second_third": {
+  "first_grade": {
+    "numChoices": 3,
+    "inputMode": "auto_submit",
+    "numberRange": [1, 20],
+    "timeLimitSeconds": 45,
+    "hintFrequencySeconds": 12
+  },
+  "second_grade": {
     "numChoices": 4,
     "inputMode": "manual_confirm",
     "numberRange": [1, 50],
     "timeLimitSeconds": 30,
+    "hintFrequencySeconds": 15
+  },
+  "third_grade": {
+    "numChoices": 4,
+    "inputMode": "manual_confirm",
+    "numberRange": [1, 100],
+    "timeLimitSeconds": 20,
     "hintFrequencySeconds": 15
   }
 }

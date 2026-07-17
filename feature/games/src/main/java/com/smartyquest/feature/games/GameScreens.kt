@@ -16,6 +16,15 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.input.key.*
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalContext
+import android.speech.tts.TextToSpeech
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -23,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.smartyquest.core.data.DifficultyParameters
 import com.smartyquest.core.model.GradeLevel
 import com.smartyquest.core.model.Profile
+import com.smartyquest.core.model.Gender
 import com.smartyquest.core.model.UITheme
 import com.smartyquest.core.theme.SmartyQuestTheme
 import com.smartyquest.core.theme.Themes
@@ -33,14 +43,18 @@ import java.util.UUID
 @Composable
 fun ProfileSelectionScreen(
     profiles: List<Profile>,
+    isPremiumUser: Boolean,
+    onPurchasePremium: () -> Unit,
     onSelectProfile: (Profile) -> Unit,
-    onCreateProfile: (String, GradeLevel, String) -> Unit,
+    onCreateProfile: (String, GradeLevel, String, Gender) -> Unit,
     activeTheme: UITheme = Themes.GalaxyExplorer
 ) {
     var showCreateDialog by remember { mutableStateOf(false) }
+    var showPremiumPromo by remember { mutableStateOf(false) }
     var showParentalGate by remember { mutableStateOf(false) }
     var newProfileName by remember { mutableStateOf("") }
     var newProfileGrade by remember { mutableStateOf(GradeLevel.PRESCHOOL) }
+    var newProfileGender by remember { mutableStateOf(Gender.BOY) }
     var newProfileTheme by remember { mutableStateOf("Galaxy Explorer") }
 
     SmartyQuestTheme(activeTheme) {
@@ -117,7 +131,13 @@ fun ProfileSelectionScreen(
                                 .height(160.dp)
                                 .onFocusChanged { isFocused = it.isFocused }
                                 .dpadFocusBorder(isFocused, activeTheme)
-                                .clickable { showParentalGate = true }
+                                .clickable {
+                                    if (profiles.isNotEmpty() && !isPremiumUser) {
+                                        showPremiumPromo = true
+                                    } else {
+                                        showParentalGate = true
+                                    }
+                                }
                         ) {
                             Column(
                                 modifier = Modifier.fillMaxSize(),
@@ -154,24 +174,81 @@ fun ProfileSelectionScreen(
                     title = { Text("Create New Profile", color = Color(activeTheme.primaryColor)) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val focusManager = LocalFocusManager.current
+                            val keyboardController = LocalSoftwareKeyboardController.current
                             var textFocused by remember { mutableStateOf(false) }
                             OutlinedTextField(
                                 value = newProfileName,
                                 onValueChange = { newProfileName = it },
                                 label = { Text("Name") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(
+                                    imeAction = ImeAction.Next
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onNext = {
+                                        keyboardController?.hide()
+                                        focusManager.moveFocus(FocusDirection.Down)
+                                    }
+                                ),
                                 modifier = Modifier
                                     .onFocusChanged { textFocused = it.isFocused }
                                     .dpadFocusBorder(textFocused, activeTheme)
+                                    .onPreviewKeyEvent { keyEvent ->
+                                        if (keyEvent.type == KeyEventType.KeyDown) {
+                                            when (keyEvent.key) {
+                                                Key.DirectionDown -> {
+                                                    keyboardController?.hide()
+                                                    focusManager.moveFocus(FocusDirection.Down)
+                                                    true
+                                                }
+                                                Key.DirectionRight -> {
+                                                    keyboardController?.hide()
+                                                    focusManager.moveFocus(FocusDirection.Down)
+                                                    true
+                                                }
+                                                else -> false
+                                            }
+                                        } else {
+                                            false
+                                        }
+                                    }
                             )
+
+                            Text("I am a:")
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Gender.values().forEach { gender ->
+                                    var isFocused by remember { mutableStateOf(false) }
+                                    FilterChip(
+                                        selected = newProfileGender == gender,
+                                        onClick = { 
+                                            newProfileGender = gender 
+                                            newProfileTheme = if (gender == Gender.BOY) Themes.boyThemes.first().name else Themes.girlThemes.first().name
+                                        },
+                                        label = { Text(if (gender == Gender.BOY) "Boy 👦" else "Girl 👧") },
+                                        modifier = Modifier
+                                            .onFocusChanged { isFocused = it.isFocused }
+                                            .dpadFocusBorder(isFocused, activeTheme)
+                                    )
+                                }
+                            }
 
                             Text("Select Grade Level:")
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 GradeLevel.values().forEach { level ->
                                     var isFocused by remember { mutableStateOf(false) }
+                                    val isLocked = !isPremiumUser && level != GradeLevel.TODDLER && level != GradeLevel.PRESCHOOL && level != GradeLevel.KINDERGARTEN
+                                    val labelText = if (isLocked) "${level.displayName} 🔒" else level.displayName
                                     FilterChip(
                                         selected = newProfileGrade == level,
-                                        onClick = { newProfileGrade = level },
-                                        label = { Text(level.displayName) },
+                                        onClick = {
+                                            if (isLocked) {
+                                                showPremiumPromo = true
+                                            } else {
+                                                newProfileGrade = level
+                                            }
+                                        },
+                                        label = { Text(labelText) },
                                         modifier = Modifier
                                             .onFocusChanged { isFocused = it.isFocused }
                                             .dpadFocusBorder(isFocused, activeTheme)
@@ -180,8 +257,9 @@ fun ProfileSelectionScreen(
                             }
 
                             Text("Select Theme:")
+                            val filteredThemes = if (newProfileGender == Gender.BOY) Themes.boyThemes else Themes.girlThemes
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                items(Themes.allThemes) { theme ->
+                                items(filteredThemes) { theme ->
                                     var isFocused by remember { mutableStateOf(false) }
                                     FilterChip(
                                         selected = newProfileTheme == theme.name,
@@ -200,7 +278,7 @@ fun ProfileSelectionScreen(
                         Button(
                             onClick = {
                                 if (newProfileName.isNotBlank()) {
-                                    onCreateProfile(newProfileName, newProfileGrade, newProfileTheme)
+                                    onCreateProfile(newProfileName, newProfileGrade, newProfileTheme, newProfileGender)
                                     showCreateDialog = false
                                     newProfileName = ""
                                 }
@@ -221,6 +299,42 @@ fun ProfileSelectionScreen(
                                 .dpadFocusBorder(isFocused, activeTheme)
                         ) {
                             Text("Cancel")
+                        }
+                    }
+                )
+            }
+
+            if (showPremiumPromo) {
+                AlertDialog(
+                    onDismissRequest = { showPremiumPromo = false },
+                    shape = RoundedCornerShape(16.dp),
+                    title = { Text("Unlock Sibling Profiles & Grades 1-3", color = Color(activeTheme.primaryColor)) },
+                    text = {
+                        Text("Create profiles for your other children, enjoy an ad-free experience, and unlock advanced Grade 1, 2, and 3 lessons!")
+                    },
+                    confirmButton = {
+                        var isFocused by remember { mutableStateOf(false) }
+                        Button(
+                            onClick = {
+                                showPremiumPromo = false
+                                onPurchasePremium()
+                            },
+                            modifier = Modifier
+                                .onFocusChanged { isFocused = it.isFocused }
+                                .dpadFocusBorder(isFocused, activeTheme)
+                        ) {
+                            Text("Upgrade Now")
+                        }
+                    },
+                    dismissButton = {
+                        var isFocused by remember { mutableStateOf(false) }
+                        TextButton(
+                            onClick = { showPremiumPromo = false },
+                            modifier = Modifier
+                                .onFocusChanged { isFocused = it.isFocused }
+                                .dpadFocusBorder(isFocused, activeTheme)
+                        ) {
+                            Text("Maybe Later")
                         }
                     }
                 )
@@ -445,6 +559,30 @@ fun GameplayScreen(
     val haptic = LocalHapticFeedback.current
     var selectedAnswer by remember { mutableStateOf<String?>(null) }
 
+    val context = LocalContext.current
+    var tts by remember { mutableStateOf<TextToSpeech?>(null) }
+    DisposableEffect(context) {
+        var ttsInstance: TextToSpeech? = null
+        ttsInstance = TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                question?.let { q ->
+                    ttsInstance?.speak(q.questionText, TextToSpeech.QUEUE_FLUSH, null, null)
+                }
+            }
+        }
+        tts = ttsInstance
+        onDispose {
+            ttsInstance.stop()
+            ttsInstance.shutdown()
+        }
+    }
+
+    LaunchedEffect(question) {
+        question?.let { q ->
+            tts?.speak(q.questionText, TextToSpeech.QUEUE_FLUSH, null, null)
+        }
+    }
+
     LaunchedEffect(subject) {
         engine.startNewGame(subject, difficultyParams)
     }
@@ -512,7 +650,7 @@ fun GameplayScreen(
 
                             val inputMode = difficultyParams.inputMode
 
-                            if (profile.gradeLevel == GradeLevel.PRESCHOOL) {
+                            if (profile.gradeLevel == GradeLevel.TODDLER || profile.gradeLevel == GradeLevel.PRESCHOOL) {
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                                     modifier = Modifier.fillMaxWidth(0.8f)
@@ -538,7 +676,7 @@ fun GameplayScreen(
                                         }
                                     }
                                 }
-                            } else if (profile.gradeLevel == GradeLevel.KINDERGARTEN_1ST) {
+                            } else if (profile.gradeLevel == GradeLevel.KINDERGARTEN || profile.gradeLevel == GradeLevel.FIRST_GRADE) {
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                                     modifier = Modifier.fillMaxWidth(0.9f)

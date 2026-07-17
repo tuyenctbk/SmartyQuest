@@ -5,6 +5,7 @@ data class Profile(
     val name: String,
     val gradeLevel: GradeLevel,
     val themeName: String,
+    val gender: Gender,
     val stickers: Set<String> = emptySet(),
     val isPremium: Boolean = false,
     val completedLessons: Int = 0,

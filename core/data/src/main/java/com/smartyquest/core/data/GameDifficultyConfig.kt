@@ -30,9 +30,12 @@ class GameDifficultyConfig(private val context: Context) {
 
             for (grade in GradeLevel.values()) {
                 val jsonKey = when (grade) {
+                    GradeLevel.TODDLER -> "toddler"
                     GradeLevel.PRESCHOOL -> "preschool"
-                    GradeLevel.KINDERGARTEN_1ST -> "kindergarten_1st"
-                    GradeLevel.SECOND_THIRD -> "second_third"
+                    GradeLevel.KINDERGARTEN -> "kindergarten"
+                    GradeLevel.FIRST_GRADE -> "first_grade"
+                    GradeLevel.SECOND_GRADE -> "second_grade"
+                    GradeLevel.THIRD_GRADE -> "third_grade"
                 }
                 if (root.has(jsonKey)) {
                     val obj = root.getJSONObject(jsonKey)
@@ -57,6 +60,14 @@ class GameDifficultyConfig(private val context: Context) {
 
     private fun getDefaultParameters(gradeLevel: GradeLevel): DifficultyParameters {
         return when (gradeLevel) {
+            GradeLevel.TODDLER -> DifficultyParameters(
+                numChoices = 2,
+                inputMode = "auto_submit",
+                minNumber = 1,
+                maxNumber = 3,
+                timeLimitSeconds = 0,
+                hintFrequencySeconds = 4
+            )
             GradeLevel.PRESCHOOL -> DifficultyParameters(
                 numChoices = 2,
                 inputMode = "auto_submit",
@@ -65,20 +76,36 @@ class GameDifficultyConfig(private val context: Context) {
                 timeLimitSeconds = 0,
                 hintFrequencySeconds = 5
             )
-            GradeLevel.KINDERGARTEN_1ST -> DifficultyParameters(
+            GradeLevel.KINDERGARTEN -> DifficultyParameters(
                 numChoices = 3,
                 inputMode = "auto_submit",
                 minNumber = 1,
                 maxNumber = 10,
-                timeLimitSeconds = 45,
+                timeLimitSeconds = 60,
                 hintFrequencySeconds = 10
             )
-            GradeLevel.SECOND_THIRD -> DifficultyParameters(
+            GradeLevel.FIRST_GRADE -> DifficultyParameters(
+                numChoices = 3,
+                inputMode = "auto_submit",
+                minNumber = 1,
+                maxNumber = 20,
+                timeLimitSeconds = 45,
+                hintFrequencySeconds = 12
+            )
+            GradeLevel.SECOND_GRADE -> DifficultyParameters(
                 numChoices = 4,
                 inputMode = "manual_confirm",
                 minNumber = 1,
                 maxNumber = 50,
                 timeLimitSeconds = 30,
+                hintFrequencySeconds = 15
+            )
+            GradeLevel.THIRD_GRADE -> DifficultyParameters(
+                numChoices = 4,
+                inputMode = "manual_confirm",
+                minNumber = 1,
+                maxNumber = 100,
+                timeLimitSeconds = 20,
                 hintFrequencySeconds = 15
             )
         }

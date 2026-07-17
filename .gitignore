@@ -9,7 +9,8 @@ captures/
 .externalNativeBuild
 .cxx
 .navigation
-/google-services.json
+# Firebase
+**/google-services.json
 
 # Android Studio / IntelliJ
 .idea/caches/

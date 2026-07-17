@@ -108,6 +108,14 @@ object Themes {
         MagicGarden, OceanExplorer, ArtisanAtelier, UnicornCastle, SweetBakery
     )
 
+    val boyThemes = listOf(
+        GalaxyExplorer, JungleAdventurer, SpeedRacer, DinosaurDig, ConstructionZone
+    )
+
+    val girlThemes = listOf(
+        UnicornCastle, MagicGarden, SweetBakery, ArtisanAtelier, OceanExplorer
+    )
+
     fun getByName(name: String): UITheme {
         return allThemes.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: GalaxyExplorer
     }
