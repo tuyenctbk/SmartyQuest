@@ -579,21 +579,21 @@ fun GameplayScreen(
         var ttsInstance: TextToSpeech? = null
         ttsInstance = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                question?.let { q ->
-                    ttsInstance?.speak(q.questionText, TextToSpeech.QUEUE_FLUSH, null, null)
-                }
+                tts = ttsInstance
             }
         }
-        tts = ttsInstance
         onDispose {
-            ttsInstance.stop()
-            ttsInstance.shutdown()
+            ttsInstance?.stop()
+            ttsInstance?.shutdown()
         }
     }
 
-    LaunchedEffect(question) {
-        question?.let { q ->
-            tts?.speak(q.questionText, TextToSpeech.QUEUE_FLUSH, null, null)
+    LaunchedEffect(question, tts, celebrationTrigger, unlockedSticker) {
+        val isOverlayShowing = celebrationTrigger || unlockedSticker != null
+        if (!isOverlayShowing && tts != null) {
+            question?.let { q ->
+                tts?.speak(q.questionText, TextToSpeech.QUEUE_FLUSH, null, null)
+            }
         }
     }
 
