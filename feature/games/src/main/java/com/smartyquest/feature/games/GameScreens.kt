@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -587,6 +588,8 @@ fun GameplayScreen(
         engine.startNewGame(subject, difficultyParams)
     }
 
+    val isOverlayActive = celebrationTrigger || unlockedSticker != null
+
     SmartyQuestTheme(theme) {
         Box(
             modifier = Modifier
@@ -594,7 +597,11 @@ fun GameplayScreen(
                 .background(Color(theme.backgroundColor))
                 .padding(24.dp)
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .focusProperties { canFocus = !isOverlayActive }
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -773,7 +780,8 @@ fun GameplayScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.5f)),
+                        .background(Color.Black.copy(alpha = 0.5f))
+                        .clickable(enabled = true, onClick = {}),
                     contentAlignment = Alignment.Center
                 ) {
                     val infiniteTransition = rememberInfiniteTransition()
@@ -806,7 +814,8 @@ fun GameplayScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.7f)),
+                        .background(Color.Black.copy(alpha = 0.7f))
+                        .clickable(enabled = true, onClick = {}),
                     contentAlignment = Alignment.Center
                 ) {
                     Card(
