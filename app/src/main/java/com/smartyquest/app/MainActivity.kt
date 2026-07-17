@@ -9,6 +9,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import com.smartyquest.core.theme.Themes
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
@@ -26,6 +32,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var analytics: ComplianceAnalytics
     private lateinit var remoteConfigManager: RemoteConfigManager
     private lateinit var appUpdateHelper: AppUpdateHelper
+    private lateinit var reviewPromptManager: ReviewPromptManager
     private val UPDATE_REQUEST_CODE = 9999
     private val gameEngine = GameEngine()
 
@@ -39,6 +46,7 @@ class MainActivity : ComponentActivity() {
         remoteConfigManager = RemoteConfigManager()
         appUpdateHelper = AppUpdateHelper(applicationContext)
         appUpdateHelper.checkForUpdates(this, UPDATE_REQUEST_CODE)
+        reviewPromptManager = ReviewPromptManager(applicationContext)
 
         val isTv = isRunningOnTv(applicationContext)
 
@@ -86,6 +94,48 @@ class MainActivity : ComponentActivity() {
                     }
                     is AppScreen.Dashboard -> {
                         if (activeProfile != null) {
+                            var showReviewDialog by remember { mutableStateOf(false) }
+                            LaunchedEffect(Unit) {
+                                if (reviewPromptManager.shouldShowPrompt()) {
+                                    showReviewDialog = true
+                                }
+                            }
+
+                            if (showReviewDialog) {
+                                AlertDialog(
+                                    onDismissRequest = {
+                                        showReviewDialog = false
+                                    },
+                                    title = { Text("Are you enjoying SmartyQuest? 🥰", fontWeight = FontWeight.Bold) },
+                                    text = { Text("We want to make learning fun for every child! Are you enjoying the app so far?") },
+                                    confirmButton = {
+                                        Button(
+                                            onClick = {
+                                                showReviewDialog = false
+                                                lifecycleScope.launch {
+                                                    reviewPromptManager.markPrompted()
+                                                    reviewPromptManager.launchReviewFlow(this@MainActivity)
+                                                }
+                                            }
+                                        ) {
+                                            Text("Yes, it's great! 👍")
+                                        }
+                                    },
+                                    dismissButton = {
+                                        TextButton(
+                                            onClick = {
+                                                showReviewDialog = false
+                                                lifecycleScope.launch {
+                                                    reviewPromptManager.markPrompted()
+                                                }
+                                            }
+                                        ) {
+                                            Text("Not really")
+                                        }
+                                    }
+                                )
+                            }
+
                             DashboardScreen(
                                 profile = activeProfile,
                                 onStartGame = { subject ->
@@ -118,6 +168,14 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onProfileUpdated = { updatedProfile ->
                                     lifecycleScope.launch {
+                                        val prevProfile = activeProfile
+                                        if (prevProfile != null && (
+                                            updatedProfile.mathScore > prevProfile.mathScore ||
+                                            updatedProfile.readingScore > prevProfile.readingScore ||
+                                            updatedProfile.logicScore > prevProfile.logicScore
+                                        )) {
+                                            reviewPromptManager.incrementCorrectCount()
+                                        }
                                         profileRepository.saveProfile(updatedProfile)
                                     }
                                 }
