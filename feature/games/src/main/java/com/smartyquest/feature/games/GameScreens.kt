@@ -565,15 +565,11 @@ fun GameplayScreen(
     val celebrationFocusRequester = remember { FocusRequester() }
     val stickerFocusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(celebrationTrigger) {
-        if (celebrationTrigger) {
-            celebrationFocusRequester.requestFocus()
-        }
-    }
-
-    LaunchedEffect(unlockedSticker) {
+    LaunchedEffect(celebrationTrigger, unlockedSticker) {
         if (unlockedSticker != null) {
             stickerFocusRequester.requestFocus()
+        } else if (celebrationTrigger) {
+            celebrationFocusRequester.requestFocus()
         }
     }
 
