@@ -1,0 +1,29 @@
+# Built-in Git Ignore
+.idea/
+.gradle/
+build/
+*.iml
+local.properties
+.DS_Store
+captures/
+.externalNativeBuild
+.cxx
+.navigation
+/google-services.json
+
+# Android Studio / IntelliJ
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+
+# Built artifacts
+*.apk
+*.aar
+*.jar
+*.bundle
+
+# Logs
+*.log

@@ -1,0 +1,23 @@
+{
+  "preschool": {
+    "numChoices": 2,
+    "inputMode": "auto_submit",
+    "numberRange": [1, 5],
+    "timeLimitSeconds": 0,
+    "hintFrequencySeconds": 5
+  },
+  "kindergarten_1st": {
+    "numChoices": 3,
+    "inputMode": "auto_submit",
+    "numberRange": [1, 10],
+    "timeLimitSeconds": 45,
+    "hintFrequencySeconds": 10
+  },
+  "second_third": {
+    "numChoices": 4,
+    "inputMode": "manual_confirm",
+    "numberRange": [1, 50],
+    "timeLimitSeconds": 30,
+    "hintFrequencySeconds": 15
+  }
+}
