@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -560,6 +562,21 @@ fun GameplayScreen(
     val haptic = LocalHapticFeedback.current
     var selectedAnswer by remember { mutableStateOf<String?>(null) }
 
+    val celebrationFocusRequester = remember { FocusRequester() }
+    val stickerFocusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(celebrationTrigger) {
+        if (celebrationTrigger) {
+            celebrationFocusRequester.requestFocus()
+        }
+    }
+
+    LaunchedEffect(unlockedSticker) {
+        if (unlockedSticker != null) {
+            stickerFocusRequester.requestFocus()
+        }
+    }
+
     val context = LocalContext.current
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     DisposableEffect(context) {
@@ -803,7 +820,14 @@ fun GameplayScreen(
                             modifier = Modifier.scale(pulse)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = { engine.resetCelebration() }) {
+                        var nextFocused by remember { mutableStateOf(false) }
+                        Button(
+                            onClick = { engine.resetCelebration() },
+                            modifier = Modifier
+                                .focusRequester(celebrationFocusRequester)
+                                .onFocusChanged { nextFocused = it.isFocused }
+                                .dpadFocusBorder(nextFocused, theme)
+                        ) {
                             Text("Next Question")
                         }
                     }
@@ -850,7 +874,14 @@ fun GameplayScreen(
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(24.dp))
-                            Button(onClick = { engine.clearUnlockedSticker() }) {
+                            var awesomeFocused by remember { mutableStateOf(false) }
+                            Button(
+                                onClick = { engine.clearUnlockedSticker() },
+                                modifier = Modifier
+                                    .focusRequester(stickerFocusRequester)
+                                    .onFocusChanged { awesomeFocused = it.isFocused }
+                                    .dpadFocusBorder(awesomeFocused, theme)
+                            ) {
                                 Text("Awesome!")
                             }
                         }
