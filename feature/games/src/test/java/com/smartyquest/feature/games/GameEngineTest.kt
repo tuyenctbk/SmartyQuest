@@ -63,7 +63,10 @@ class GameEngineTest {
         assertTrue(engine.celebrationTrigger.value)
         assertNotNull(updatedProfile)
         assertEquals(2, updatedProfile!!.mathScore) // 2 points for regular correct answer
-        assertNotEquals(firstQuestion, engine.currentQuestion.value) // Next question generated
+        assertEquals(firstQuestion, engine.currentQuestion.value) // Same question remains until reset
+
+        engine.resetCelebration()
+        assertNotEquals(firstQuestion, engine.currentQuestion.value) // Next question generated now
     }
 
     @Test
@@ -96,11 +99,13 @@ class GameEngineTest {
         var q = engine.currentQuestion.value!!
         engine.submitAnswer(q.correctAnswer, currentProfile) { currentProfile = it }
         assertNull(engine.unlockedSticker.value)
+        engine.resetCelebration()
 
         // Submit 2nd correct answer
         q = engine.currentQuestion.value!!
         engine.submitAnswer(q.correctAnswer, currentProfile) { currentProfile = it }
         assertNull(engine.unlockedSticker.value)
+        engine.resetCelebration()
 
         // Submit 3rd correct answer
         q = engine.currentQuestion.value!!

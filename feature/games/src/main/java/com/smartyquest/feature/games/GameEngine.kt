@@ -77,7 +77,6 @@ class GameEngine {
                     )
                 )
             }
-            generateNextQuestion()
         } else {
             // Incorrect selection
         }
@@ -85,6 +84,7 @@ class GameEngine {
 
     fun resetCelebration() {
         _celebrationTrigger.value = false
+        generateNextQuestion()
     }
 
     fun clearUnlockedSticker() {
