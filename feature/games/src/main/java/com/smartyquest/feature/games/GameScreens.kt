@@ -47,6 +47,7 @@ import java.util.UUID
 fun ProfileSelectionScreen(
     profiles: List<Profile>,
     isPremiumUser: Boolean,
+    premiumLocksEnabled: Boolean,
     onPurchasePremium: () -> Unit,
     onSelectProfile: (Profile) -> Unit,
     onCreateProfile: (String, GradeLevel, String, Gender) -> Unit,
@@ -135,7 +136,7 @@ fun ProfileSelectionScreen(
                                 .onFocusChanged { isFocused = it.isFocused }
                                 .dpadFocusBorder(isFocused, activeTheme)
                                 .clickable {
-                                    if (profiles.isNotEmpty() && !isPremiumUser) {
+                                    if (premiumLocksEnabled && profiles.isNotEmpty() && !isPremiumUser) {
                                         showPremiumPromo = true
                                     } else {
                                         showParentalGate = true
@@ -239,9 +240,9 @@ fun ProfileSelectionScreen(
                             Text("Select Grade Level:")
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 GradeLevel.values().forEach { level ->
-                                    var isFocused by remember { mutableStateOf(false) }
-                                    val isLocked = !isPremiumUser && level != GradeLevel.TODDLER && level != GradeLevel.PRESCHOOL && level != GradeLevel.KINDERGARTEN
-                                    val labelText = if (isLocked) "${level.displayName} 🔒" else level.displayName
+                                     var isFocused by remember { mutableStateOf(false) }
+                                     val isLocked = premiumLocksEnabled && !isPremiumUser && level != GradeLevel.TODDLER && level != GradeLevel.PRESCHOOL && level != GradeLevel.KINDERGARTEN
+                                     val labelText = if (isLocked) "${level.displayName} 🔒" else level.displayName
                                     FilterChip(
                                         selected = newProfileGrade == level,
                                         onClick = {

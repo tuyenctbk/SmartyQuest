@@ -24,6 +24,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var difficultyConfig: GameDifficultyConfig
     private lateinit var billingManager: BillingManager
     private lateinit var analytics: ComplianceAnalytics
+    private lateinit var remoteConfigManager: RemoteConfigManager
     private val gameEngine = GameEngine()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
         difficultyConfig = GameDifficultyConfig(applicationContext)
         billingManager = BillingManager(applicationContext, profileRepository, lifecycleScope)
         analytics = ComplianceAnalytics(applicationContext)
+        remoteConfigManager = RemoteConfigManager()
 
         val isTv = isRunningOnTv(applicationContext)
 
@@ -46,12 +48,14 @@ class MainActivity : ComponentActivity() {
                 val activeProfile = activeProfileState.value
                 val profiles = profilesState.value
                 val isPremium = billingManager.premiumPurchased.collectAsState(initial = false).value
+                val premiumLocksEnabled = remoteConfigManager.premiumLocksEnabled.collectAsState().value
 
                 when (val screen = currentScreen) {
                     is AppScreen.ProfileSelection -> {
                         ProfileSelectionScreen(
                             profiles = profiles,
                             isPremiumUser = isPremium,
+                            premiumLocksEnabled = premiumLocksEnabled,
                             onPurchasePremium = {
                                 billingManager.purchaseRemoveAds(this@MainActivity)
                             },
